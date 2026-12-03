@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Training Management Barista</title>
+  <style>
+    :root {
+      --bg: #f4f5f2;
+      --card: #fff;
+      --ink: #202820;
+      --muted: #68736a;
+      --line: #e2e7e1;
+      --green: #244c37;
+      --mint: #e8f0e9;
+      --gold: #c08a3e;
+      --red: #b74c45;
+      --shadow: 0 8px 26px #243b2b0c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+    }
+
+    .side {
+      background: #1e382b;
+      color: #fff;
+      padding: 25px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 3px 8px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: #d9e6d9;
+      color: #244c37;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+    }
+
+    .brand b { display: block; font-size: 15px; }
+    .brand small { color: #c2d2c6; }
+
+    .nav { display: grid; gap: 6px; }
+
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: #d5e0d8;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 10px;
+    }
+
+    .nav button.active,
+    .nav button:hover {
+      background: #365743;
+      color: #fff;
+    }
+
+    .sidefoot {
+      margin-top: auto;
+      color: #bbccbf;
+      font-size: 12px;
+      padding: 8px;
+    }
+
+    .main { min-width: 0; }
+
+    .top {
+      height: 76px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .top h1 { font-size: 19px; margin: 0; }
+    .top p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+
+    .content {
+      padding: 27px 30px;
+      max-width: 1500px;
+      margin: auto;
+    }
+
+    .pagehead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .pagehead h2 { font-size: 23px; margin: 0 0 4px; }
+    .pagehead p { margin: 0; color: var(--muted); }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 13px;
+      border-radius: 9px;
+      font-weight: 650;
+    }
+
+    .btn.primary {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .btn.danger { color: var(--red); }
+    .btn.small { padding: 6px 9px; font-size: 12px; }
+
+    .grid { display: grid; gap: 15px; }
+    .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-bottom: 18px;
+    }
+
+    .stat,
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 17px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat .label { color: var(--muted); font-size: 12px; }
+    .stat strong { display: block; font-size: 27px; margin: 4px 0; }
+    .stat small { color: var(--muted); }
+    .two { grid-template-columns: 1.2fr .8fr; }
+    .panel h3 { font-size: 15px; margin: 0 0 14px; }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-head h3 { margin: 0; }
+
+    .tablewrap { overflow: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 650;
+      background: #fafbf9;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .pill {
+      display: inline-block;
+      border-radius: 30px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #edf1ed;
+      color: #526257;
+    }
+
+    .pill.green { background: #e5f2e8; color: #28613c; }
+    .pill.red { background: #f9e9e7; color: #a43d37; }
+    .pill.gold { background: #fbf1df; color: #94631f; }
+
+    .bar {
+      height: 7px;
+      background: #edf0ec;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      background: #4e805d;
+      border-radius: 9px;
+    }
+
+    .muted { color: var(--muted); }
+
+    .toolbar {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .toolbar input,
+    .toolbar select,
+    .field input,
+    .field select,
+    .field textarea {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: #fff;
+      color: var(--ink);
+      width: 100%;
+    }
+
+    .toolbar input { max-width: 260px; }
+
+    .field {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #536057;
+    }
+
+    .field textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .formgrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 12px;
+    }
+
+    .full { grid-column: 1/-1; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .empty {
+      text-align: center;
+      padding: 30px;
+      color: var(--muted);
+    }
+
+    .schedule {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .day {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .daytop {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .day b { font-size: 13px; }
+    .day p { margin: 3px 0; color: var(--muted); font-size: 12px; }
+
+    .day select {
+      width: 100%;
+      padding: 7px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      margin-top: 8px;
+    }
+
+    .module {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 13px;
+      margin-bottom: 9px;
+    }
+
+    .module b { display: block; margin-bottom: 4px; }
+    .module p { margin: 0; color: var(--muted); font-size: 12px; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: #12221988;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 10;
+    }
+
+    .modal.show { display: flex; }
+
+    .dialog {
+      background: #fff;
+      border-radius: 15px;
+      padding: 20px;
+      width: min(620px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      box-shadow: 0 20px 70px #0003;
+    }
+
+    .dialoghead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .dialoghead h3 { margin: 0; }
+
+    .close {
+      border: 0;
+      background: #eef1ed;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+    }
+
+    .notice {
+      background: #f2f6f1;
+      border: 1px solid #dfe9df;
+      padding: 12px;
+      border-radius: 10px;
+      color: #435647;
+      font-size: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    .scoregrid {
+      display: grid;
+      grid-template-columns: 1fr 100px;
+      gap: 8px;
+      align-items: center;
+      margin: 8px 0;
+    }
+
+    .scoregrid input {
+      width: 100%;
+      padding: 7px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .side { padding: 12px; gap: 10px; }
+      .brand { padding: 3px; }
+      .nav { display: flex; overflow: auto; }
+      .nav button { white-space: nowrap; padding: 9px; }
+      .sidefoot { display: none; }
+      .top { padding: 0 17px; height: 65px; }
+      .content { padding: 20px 15px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .two { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .stats { gap: 9px; }
+      .stat { padding: 12px; }
+      .stat strong { font-size: 22px; }
+      .schedule { grid-template-columns: 1fr; }
+      .pagehead { display: block; }
+      .pagehead .actions { margin-top: 12px; }
+      .formgrid { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <b>BARISTA ACADEMY</b>
+          <small>Training Management</small>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+        <button data-page="peserta">♙ &nbsp; Peserta</button>
+        <button data-page="jadwal">▤ &nbsp; Jadwal 30 Hari</button>
+        <button data-page="modul">▣ &nbsp; Modul Materi</button>
+        <button data-page="absensi">✓ &nbsp; Absensi</button>
+        <button data-page="evaluasi">★ &nbsp; Evaluasi</button>
+        <button data-page="ujian">✎ &nbsp; Ujian Akhir</button>
+        <button data-page="laporan">▧ &nbsp; Laporan</button>
+      </nav>
+
+      <div class="sidefoot">
+        Mode pengguna tunggal<br>
+        Data tersimpan di browser perangkat ini.
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <div>
+          <h1 id="topTitle">Dashboard Training</h1>
+          <p>Program pengembangan kompetensi barista · 30 hari</p>
+        </div>
+        <div class="actions">
+          <button class="btn small" id="exportBtn">Backup JSON ↓</button>
+        </div>
+      </header>
+
+      <section class="content" id="view"></section>
+    </main>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <div class="dialoghead">
+        <h3 id="modalTitle">Form</h3>
+        <button class="close" id="closeModal">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <input type="file" id="importFile" accept="application/json" class="hidden">
+
+  <script>
+    const names = [
+      'Aziz Hasbi Rasyidin',
+      'M. Rizal Nurfalah',
+      'Vian Tresna W',
+      'M. Nur Ikhsan'
+    ];
+
+    const days = [
+      ['Orientasi & pengenalan outlet', 'Jobdesk barista, standar kerja, budaya tim'],
+      ['Pengenalan equipment', 'Mesin espresso, grinder, brewer, tools'],
+      ['Hygiene & food safety', 'Personal hygiene, sanitasi, cross contamination'],
+      ['Opening & closing', 'Checklist, setup station, shutdown equipment'],
+      ['Dasar kopi', 'Spesies, varietas, origin, proses pascapanen'],
+      ['Penyimpanan & stock', 'FIFO/FEFO, labeling, penyimpanan biji dan bahan'],
+      ['Evaluasi minggu 1', 'Tes teori, praktik station, review kedisiplinan'],
+      ['Proses pascapanen', 'Washed, natural, honey, fermentation'],
+      ['Roasting', 'Level roast, development, pengaruh roasting'],
+      ['Sensory & cupping', 'Aroma, acidity, sweetness, body, aftertaste'],
+      ['Dasar espresso', 'Dose, yield, ratio, time, extraction'],
+      ['Kalibrasi espresso', 'Dial-in, grind adjustment, flow, tasting'],
+      ['Manual brew', 'Rasio, suhu, grind size, pouring technique'],
+      ['Evaluasi minggu 2', 'Cupping, manual brew, espresso calibration'],
+      ['Menu espresso', 'Espresso, americano, long black'],
+      ['Milk based beverage', 'Latte, cappuccino, flat white'],
+      ['Milk steaming', 'Tekstur microfoam, suhu, stretching & rolling'],
+      ['Latte art', 'Heart, tulip, rosetta dasar'],
+      ['Non-coffee beverage', 'Tea, chocolate, matcha, flavored drinks'],
+      ['Signature & mocktail', 'Recipe reading, balance, garnish, consistency'],
+      ['Evaluasi produk', 'Rasa, visual, recipe accuracy, speed'],
+      ['Customer service', 'Greeting, product knowledge, hospitality'],
+      ['Order management', 'POS, komunikasi, urutan produksi'],
+      ['Rush hour workflow', 'Prioritas order, teamwork, station flow'],
+      ['Inventory & stock opname', 'Par stock, stock in/out, purchasing request'],
+      ['Waste & COGS', 'Waste log, recipe costing, portion control'],
+      ['Troubleshooting & complaint', 'Recovery, problem solving, komunikasi'],
+      ['Simulasi operasional', 'Opening sampai closing dengan supervisi'],
+      ['Ujian teori & praktik', 'Tes pengetahuan dan demonstrasi kompetensi'],
+      ['Final evaluation', 'Penilaian akhir, feedback, rekomendasi kelulusan']
+    ];
+
+    const modules = [
+      ['Fundamental Barista', 'Peran, tanggung jawab, standar kerja, komunikasi tim'],
+      ['Hygiene & Food Safety', 'Sanitasi, personal hygiene, keamanan pangan'],
+      ['Coffee Knowledge', 'Arabika/Robusta, varietas, origin, proses'],
+      ['Roasting & Freshness', 'Roast level, degassing, freshness, penyimpanan'],
+      ['Sensory & Cupping', 'Aroma, acidity, sweetness, body, flavor, balance'],
+      ['Espresso Fundamentals', 'Dose, yield, brew ratio, time, extraction'],
+      ['Espresso Calibration', 'Grind size, distribution, tamping, flow, dial-in'],
+      ['Manual Brew', 'Grind, rasio, suhu, pouring, drawdown'],
+      ['Milk & Latte Art', 'Steaming, microfoam, tekstur, pola dasar'],
+      ['Beverage Recipe', 'Espresso, milk based, non-coffee, signature'],
+      ['Service Excellence', 'Greeting, rekomendasi, complaint handling'],
+      ['Bar Workflow', 'Mise en place, ticket flow, rush hour, teamwork'],
+      ['Inventory & Cost Control', 'Par stock, FEFO, waste, COGS, stock opname'],
+      ['Equipment Care', 'Cleaning harian, backflush, preventive maintenance']
+    ];
+
+    const weights = [10, 10, 10, 15, 20, 10, 10, 10, 5];
+
+    const criteria = [
+      'Basic knowledge',
+      'Coffee knowledge',
+      'Equipment handling',
+      'Espresso calibration',
+      'Beverage making',
+      'Hygiene & SOP',
+      'Customer service',
+      'Speed & workflow',
+      'Teamwork & attitude'
+    ];
+
+    const initial = () => ({
+      participants: names.map((name, i) => ({
+        id: 'p' + i,
+        name,
+        active: true
+      })),
+      attendance: [],
+      evaluations: [],
+      exams: [],
+      dayStatus: {},
+      trainer: 'Head Bar',
+      startDate: new Date().toISOString().slice(0, 10)
+    });
+
+    let db;
+    try {
+      db = JSON.parse(localStorage.getItem('baristaTraining30')) || initial();
+    } catch (e) {
+      db = initial();
+    }
+
+    function save() {
+      localStorage.setItem('baristaTraining30', JSON.stringify(db));
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c]));
+    }
+
+    function participant(id) {
+      return db.participants.find(p => p.id === id);
+    }
+
+    function avg(a) {
+      return a.length
+        ? a.reduce((x, y) => x + y, 0) / a.length
+        : 0;
+    }
+
+    function pct(n, d) {
+      return d ? Math.round(n / d * 100) : 0;
+    }
+
+    function statusPill(s) {
+      const c = s === 'Hadir' || s === 'Lulus' || s === 'Selesai'
+        ? 'green'
+        : s === 'Alpa' || s === 'Tidak Lulus'
+          ? 'red'
+          : 'gold';
+
+      return `<span class="pill ${c}">${esc(s)}</span>`;
+    }
+
+    const view = document.getElementElementById('view');
+    let page = 'dashboard';
+
+    function setPage(p) {
+      page = p;
+
+      document.querySelectorAll('.nav button').forEach(b => {
+        b.classList.toggle('active', b.dataset.page === p);
+      });
+
+      document.getElementById('topTitle').textContent = {
+        dashboard: 'Dashboard Training',
+        peserta: 'Manajemen Peserta',
+        jadwal: 'Jadwal Training 30 Hari',
+        modul: 'Modul Materi',
+        absensi: 'Absensi Peserta',
+        evaluasi: 'Evaluasi Harian',
+        ujian: 'Ujian Akhir',
+        laporan: 'Laporan Training'
+      }[p];
+
+      render();
+    }
+
+    document.getElementById('nav').addEventListener('click', e => {
+      const button = e.target.closest('button[data-page]');
+      if (button) setPage(button.dataset.page);
+    });
+
+    function head(title, desc, buttons = '') {
+      return `
+        <div class="pagehead">
+          <div>
+            <h2>${title}</h2>
+            <p>${desc}</p>
+          </div>
+          <div class="actions">${buttons}</div>
+        </div>
+      `;
+    }
+
+    function stats() {
+      const total = db.participants.length;
+      const attendance = db.attendance;
+      const done = Object.values(db.dayStatus)
+        .filter(x => x === 'Selesai').length;
+      const evaluations = db.evaluations.map(x => x.score);
+
+      return `
+        <div class="grid stats">
+          <div class="stat">
+            <span class="label">Total peserta</span>
+            <strong>${total}</strong>
+            <small>Peserta terdaftar</small>
+          </div>
+          <div class="stat">
+            <span class="label">Sesi selesai</span>
+            <strong>${done}/30</strong>
+            <small>Progress jadwal program</small>
+          </div>
+          <div class="stat">
+            <span class="label">Kehadiran</span>
+            <strong>${pct(attendance.filter(x => x.status === 'Hadir').length, attendance.length)}%</strong>
+            <small>${attendance.length} catatan absensi</small>
+          </div>
+          <div class="stat">
+            <span class="label">Rata-rata evaluasi</span>
+            <strong>${evaluations.length ? avg(evaluations).toFixed(1) : '—'}</strong>
+            <small>Skala 1–100</small>
+          </div>
+        </div>
+      `;
+    }
+
+    function dashboard() {
+      const rows = db.participants.map(p => {
+        const attendance = db.attendance.filter(x => x.pid === p.id);
+        const evaluations = db.evaluations.filter(x => x.pid === p.id);
+        const exam = db.exams.find(x => x.pid === p.id);
+
+        return `
+          <tr>
+            <td><b>${esc(p.name)}</b></td>
+            <td>${attendance.filter(x => x.status === 'Hadir').length}/${attendance.length}</td>
+            <td>${evaluations.length ? avg(evaluations.map(x => x.score)).toFixed(1) : '—'}</td>
+            <td>${exam ? exam.score : '—'}</td>
+            <td>${exam ? statusPill(exam.result) : statusPill('Belum ujian')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        ${head('Ringkasan Program', 'Pantau progres training dan performa seluruh peserta.')}
+
+        ${stats()}
+
+        <div class="grid two">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Performa Peserta</h3>
+              <button class="btn small" onclick="setPage('peserta')">Kelola peserta</button>
+            </div>
+            <div class="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama peserta</th>
+                    <th>Hadir</th>
+                    <th>Evaluasi</th>
+                    <th>Ujian</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Progress Program 30 Hari</h3>
+            ${(() => {
+              const completed = Object.values(db.dayStatus)
+                .filter(x => x === 'Selesai').length;
+              const percent = pct(completed, 30);
+
+              return `
+                <div style="font-size:28px;font-weight:800;margin:8px 0">${percent}%</div>
+                <div class="bar">
+                  <span style="width:${percent}%"></span>
+                </div>
+                <p class="muted" style="font-size:12px">
+                  ${completed} dari 30 sesi ditandai selesai.
+                </p>
+              `;
+            })()}
+            <div class="notice">
+              Ambang kelulusan ujian akhir: <b>80/100</b>.
+              Nilai 70–79 direkomendasikan remedial;
+              di bawah 70 perlu training ulang.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function peserta() {
+      const rows = db.participants.map(p => `
+        <tr>
+          <td><b>${esc(p.name)}</b></td>
+          <td>${p.active ? statusPill('Aktif') : statusPill('Nonaktif')}</td>
+          <td>
+            <button class="btn small" onclick="editParticipant('${p.id}')">Ubah</button>
+            <button class="btn small danger" onclick="toggleParticipant('${p.id}')">
+              ${p.active ? 'Nonaktifkan' : 'Aktifkan'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      return `
+        ${head(
+          'Daftar Peserta',
+          'Kelola peserta yang mengikuti program training.',
+          '<button class="btn primary" onclick="addParticipant()">+ Tambah peserta</button>'
+        )}
+
+        <div class="panel">
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama peserta</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function jadwal() {
+      return `
+        ${head('Jadwal Training 30 Hari', 'Pilih status setiap sesi. Materi dan target praktik tersusun bertahap.')}
+
+        <div class="schedule">
+          ${days.map((d, i) => {
+            const s = db.dayStatus[i + 1] || 'Belum mulai';
+
+            return `
+              <div class="day">
+                <div class="daytop">
+                  <b>Hari ${i + 1} · ${esc(d[0])}</b>
+                  ${statusPill(s)}
+                </div>
+                <p>${esc(d[1])}</p>
+                <select onchange="setDay(${i + 1}, this.value)">
+                  <option ${s === 'Belum mulai' ? 'selected' : ''}>Belum mulai</option>
+                  <option ${s === 'Berjalan' ? 'selected' : ''}>Berjalan</option>
+                  <option ${s === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                </select>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function modul() {
+      return `
+        ${head('Modul Materi', 'Silabus inti untuk mendukung praktik dan standar kompetensi barista.')}
+
+        <div class="panel">
+          ${modules.map((m, i) => `
+            <div class="module">
+              <b>Modul ${String(i + 1).padStart(2, '0')} · ${esc(m[0])}</b>
+              <p>${esc(m[1])}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function selectPeople(id = '') {
+      return `
+        <select name="pid" required>
+          <option value="">Pilih peserta</option>
+          ${db.participants.filter(p => p.active).map(p => `
+            <option value="${p.id}" ${p.id === id ? 'selected' : ''}>
+              ${esc(p.name)}
+            </option>
+          `).join('')}
+        </select>
+      `;
+    }
+
+    function absensi() {
+      const rows = db.attendance.slice().reverse().map(x => `
+        <tr>
+          <td>${esc(x.date)}</td>
+          <td>${esc(participant(x.pid)?.name || 'Peserta dihapus')}</td>
+          <td>${statusPill(x.status)}</td>
+          <td>${esc(x.note || '—')}</td>
+          <td>
+            <button class="btn small danger" onclick="delRecord('attendance', '${x.id}')">
+              Hapus
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      return `
+        ${head(
+          'Absensi',
+          'Catat kehadiran setiap peserta per tanggal.',
+          '<button class="btn primary" onclick="attendanceForm()">+ Catat absensi</button>'
+        )}
+
+        <div class="panel">
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Peserta</th>
+                  <th>Status</th>
+                  <th>Catatan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows || '<tr><td colspan="5" class="empty">Belum ada data absensi.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function evaluasi() {
+      const rows = db.evaluations.slice().reverse().map(x => `
+        <tr>
+          <td>${esc(x.date)}</td>
+          <td>${esc(participant(x.pid)?.name || '—')}</td>
+          <td>${x.score}/100</td>
+          <td>${esc(x.topic)}</td>
+          <td>${esc(x.note || '—')}</td>
+          <td>
+            <button class="btn small danger" onclick="delRecord('evaluations', '${x.id}')">
+              Hapus
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      return `
+        ${head(
+          'Evaluasi Harian',
+          'Nilai kompetensi peserta menggunakan skala 1–5 pada tiap aspek.',
+          '<button class="btn primary" onclick="evaluationForm()">+ Evaluasi peserta</button>'
+        )}
+
+        <div class="panel">
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Peserta</th>
+                  <th>Nilai</th>
+                  <th>Topik</th>
+                  <th>Catatan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows || '<tr><td colspan="6" class="empty">Belum ada evaluasi.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function ujian() {
+      const rows = db.participants.map(p => {
+        const exam = db.exams.find(e => e.pid === p.id);
+
+        return `
+          <tr>
+            <td><b>${esc(p.name)}</b></td>
+            <td>${exam ? exam.score + '/100' : 'Belum dinilai'}</td>
+            <td>${exam ? statusPill(exam.result) : statusPill('Belum ujian')}</td>
+            <td>
+              <button class="btn small" onclick="examForm('${p.id}')">
+                ${exam ? 'Ubah nilai' : 'Input ujian'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        ${head('Ujian Akhir', 'Input nilai kompetensi akhir. Bobot otomatis dihitung hingga 100%.')}
+
+        <div class="panel">
+          <div class="notice" style="margin-bottom:14px">
+            Kriteria: Basic knowledge 10%, Coffee knowledge 10%, Equipment 10%,
+            Espresso calibration 15%, Beverage making 20%, Hygiene & SOP 10%,
+            Customer service 10%, Speed & workflow 10%, Teamwork & attitude 5%.
+          </div>
+
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Peserta</th>
+                  <th>Nilai akhir</th>
+                  <th>Hasil</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function laporan() {
+      const rows = db.participants.map(p => {
+        const attendance = db.attendance.filter(x => x.pid === p.id);
+        const evaluations = db.evaluations.filter(x => x.pid === p.id);
+        const exam = db.exams.find(x => x.pid === p.id);
+
+        return `
+          <tr>
+            <td>${esc(p.name)}</td>
+            <td>${attendance.filter(z => z.status === 'Hadir').length}</td>
+            <td>${attendance.filter(z => z.status === 'Izin').length}</td>
+            <td>${attendance.filter(z => z.status === 'Sakit').length}</td>
+            <td>${attendance.filter(z => z.status === 'Alpa').length}</td>
+            <td>${evaluations.length ? avg(evaluations.map(z => z.score)).toFixed(1) : '—'}</td>
+            <td>${exam ? exam.score : '—'}</td>
+            <td>${exam ? exam.result : 'Belum ujian'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        ${head(
+          'Laporan Training',
+          'Rekap kehadiran, evaluasi, hasil ujian dan progress program.',
+          `
+            <button class="btn primary" onclick="printReport()">Cetak laporan</button>
+            <button class="btn" onclick="csvReport()">Export CSV</button>
+          `
+        )}
+
+        <div class="panel">
+          <div class="tablewrap">
+            <table id="reportTable">
+              <thead>
+                <tr>
+                  <th>Peserta</th>
+                  <th>Hadir</th>
+                  <th>Izin</th>
+                  <th>Sakit</th>
+                  <th>Alpa</th>
+                  <th>Rata-rata evaluasi</th>
+                  <th>Ujian</th>
+                  <th>Hasil</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:15px">
+          <h3>Ringkasan</h3>
+          <p>Total peserta: <b>${db.participants.length}</b></p>
+          <p>Total catatan absensi: <b>${db.attendance.length}</b></p>
+          <p>Total evaluasi: <b>${db.evaluations.length}</b></p>
+          <p>Sesi selesai:
+            <b>${Object.values(db.dayStatus).filter(x => x === 'Selesai').length}/30</b>
+          </p>
+          <p class="muted">
+            Gunakan Backup JSON secara berkala agar data dapat dipindahkan atau dipulihkan.
+          </p>
+        </div>
+      `;
+    }
+
+    function render() {
+      const pages = {
+        dashboard,
+        peserta,
+        jadwal,
+        modul,
+        absensi,
+        evaluasi,
+        ujian,
+        laporan
+      };
+
+      view.innerHTML = pages[page]();
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('show');
+    }
+
+    document.getElementById('closeModal').onclick = closeModal;
+    document.getElementById('modal').addEventListener('click', e => {
+      if (e.target.id === 'modal') closeModal();
+    });
+
+    function addParticipant() {
+      openModal('Tambah peserta', `
+        <form onsubmit="saveParticipant(event)">
+          <div class="field">
+            <label>Nama peserta</label>
+            <input name="name" required placeholder="Nama lengkap">
+          </div>
+          <div class="actions">
+            <button class="btn primary">Simpan peserta</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function editParticipant(id) {
+      const p = participant(id);
+
+      openModal('Ubah peserta', `
+        <form onsubmit="saveParticipant(event, '${id}')">
+          <div class="field">
+            <label>Nama peserta</label>
+            <input name="name" required value="${esc(p.name)}">
+          </div>
+          <div class="actions">
+            <button class="btn primary">Simpan perubahan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveParticipant(e, id) {
+      e.preventDefault();
+      const name = new FormData(e.target).get('name').trim();
+
+      if (id) {
+        participant(id).name = name;
+      } else {
+        db.participants.push({
+          id: 'p' + Date.now(),
+          name,
+          active: true
+        });
+      }
+
+      save();
+      closeModal();
+      render();
+    }
+
+    function toggleParticipant(id) {
+      participant(id).active = !participant(id).active;
+      save();
+      render();
+    }
+
+    function setDay(number, status) {
+      db.dayStatus[number] = status;
+      save();
+      render();
+    }
+
+    function attendanceForm() {
+      openModal('Catat absensi', `
+        <form onsubmit="saveAttendance(event)">
+          <div class="formgrid">
+            <div class="field">
+              <label>Peserta</label>
+              ${selectPeople()}
+            </div>
+            <div class="field">
+              <label>Tanggal</label>
+              <input type="date" name="date"
+                value="${new Date().toISOString().slice(0, 10)}" required>
+            </div>
+            <div class="field">
+              <label>Status kehadiran</label>
+              <select name="status">
+                <option>Hadir</option>
+                <option>Izin</option>
+                <option>Sakit</option>
+                <option>Alpa</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Catatan</label>
+              <input name="note" placeholder="Opsional">
+            </div>
+          </div>
+          <button class="btn primary">Simpan absensi</button>
+        </form>
+      `);
+    }
+
+    function saveAttendance(e) {
+      e.preventDefault();
+      const form = new FormData(e.target);
+
+      db.attendance.push({
+        id: 'a' + Date.now(),
+        pid: form.get('pid'),
+        date: form.get('date'),
+        status: form.get('status'),
+        note: form.get('note')
+      });
+
+      save();
+      closeModal();
+      render();
+    }
+
+    function evaluationForm() {
+      openModal('Evaluasi harian', `
+        <form onsubmit="saveEvaluation(event)">
+          <div class="formgrid">
+            <div class="field">
+              <label>Peserta</label>
+              ${selectPeople()}
+            </div>
+            <div class="field">
+              <label>Tanggal</label>
+              <input type="date" name="date"
+                value="${new Date().toISOString().slice(0, 10)}" required>
+            </div>
+            <div class="field full">
+              <label>Topik training</label>
+              <input name="topic" required placeholder="Contoh: Kalibrasi espresso">
+            </div>
+          </div>
+
+          ${['Pengetahuan produk', 'Teknik kerja', 'Kebersihan & SOP',
+            'Kecepatan kerja', 'Komunikasi & teamwork'].map((label, i) => `
+              <div class="scoregrid">
+                <label>${label} <span class="muted">(1–5)</span></label>
+                <input type="number" name="s${i}" min="1" max="5" value="3" required>
+              </div>
+            `).join('')
+          }
+
+          <div class="field">
+            <label>Catatan trainer</label>
+            <textarea name="note"
+              placeholder="Kekuatan, area perbaikan, tugas berikutnya"></textarea>
+          </div>
+
+          <button class="btn primary">Simpan evaluasi</button>
+        </form>
+      `);
+    }
+
+    function saveEvaluation(e) {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const scores = [0, 1, 2, 3, 4].map(i =>
+        Number(form.get('s' + i))
+      );
+
+      db.evaluations.push({
+        id: 'e' + Date.now(),
+        pid: form.get('pid'),
+        date: form.get('date'),
+        topic: form.get('topic'),
+        score: Math.round(avg(scores) * 20),
+        scores,
+        note: form.get('note')
+      });
+
+      save();
+      closeModal();
+      render();
+    }
+
+    function examForm(pid) {
+      const old = db.exams.find(x => x.pid === pid);
+      const vals = old?.scores || Array(9).fill(70);
+
+      openModal('Input ujian akhir', `
+        <form onsubmit="saveExam(event, '${pid}')">
+          <p><b>${esc(participant(pid)?.name)}</b></p>
+
+          <div class="notice">
+            Masukkan nilai tiap kriteria dalam skala 0–100.
+            Nilai akhir dihitung berdasarkan bobot.
+          </div>
+
+          ${criteria.map((criterion, i) => `
+            <div class="scoregrid">
+              <label>
+                ${criterion}
+                <span class="muted">(${weights[i]}%)</span>
+              </label>
+              <input type="number" name="s${i}" min="0" max="100"
+                value="${vals[i]}" required>
+            </div>
+          `).join('')}
+
+          <div class="field">
+            <label>Catatan penguji</label>
+            <textarea name="note">${esc(old?.note || '')}</textarea>
+          </div>
+
+          <button class="btn primary">Simpan hasil ujian</button>
+        </form>
+      `);
+    }
+
+    function saveExam(e, pid) {
+      e.preventDefault();
+      const form = new FormData(e.target);
+
+      const scores = weights.map((_, i) =>
+        Number(form.get('s' + i))
+      );
+
+      const score = Math.round(
+        scores.reduce((sum, value, i) =>
+          sum + value * weights[i] / 100, 0
+        ) * 10
+      ) / 10;
+
+      const result = score >= 80
+        ? 'Lulus'
+        : score >= 70
+          ? 'Remedial'
+          : 'Tidak Lulus';
+
+      const exam = {
+        pid,
+        scores,
+        score,
+        result,
+        note: form.get('note'),
+        date: new Date().toISOString().slice(0, 10)
+      };
+
+      const index = db.exams.findIndex(x => x.pid === pid);
+
+      if (index >= 0) {
+        db.exams[index] = exam;
+      } else {
+        db.exams.push(exam);
+      }
+
+      save();
+      closeModal();
+      render();
+    }
+
+    function delRecord(type, id) {
+      if (confirm('Hapus catatan ini?')) {
+        db[type] = db[type].filter(x => x.id !== id);
+        save();
+        render();
+      }
+    }
+
+    function backup() {
+      const blob = new Blob(
+        [JSON.stringify(db, null, 2)],
+        { type: 'application/json' }
+      );
+
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'backup-training-barista.json';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    document.getElementById('exportBtn').onclick = backup;
+
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+
+          if (!data.participants || !data.attendance) {
+            throw new Error();
+          }
+
+          db = data;
+          save();
+          render();
+          alert('Backup berhasil dipulihkan.');
+        } catch (error) {
+          alert('File backup tidak valid.');
+        }
+      };
+
+      reader.readAsText(file);
+    });
+
+    function printReport() {
+      const printWindow = window.open('', '_blank');
+
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <title>Laporan Training Barista</title>
+            <style>
+              body { font: 13px Arial; padding: 25px; }
+              table { width: 100%; border-collapse: collapse; }
+              td, th {
+                border: 1px solid #bbb;
+                padding: 8px;
+                text-align: left;
+              }
+              h1 { font-size: 20px; }
+            </style>
+          </head>
+          <body>
+            <h1>Laporan Training Management Barista</h1>
+            <p>Tanggal cetak: ${new Date().toLocaleDateString('id-ID')}</p>
+            ${document.getElementById('reportTable').outerHTML}
+          </body>
+        </html>
+      `);
+
+      printWindow.document.close();
+      printWindow.print();
+    }
+
+    function csvReport() {
+      const data = [
+        ['Peserta', 'Hadir', 'Izin', 'Sakit', 'Alpa',
+          'Rata-rata evaluasi', 'Ujian', 'Hasil'],
+        ...db.participants.map(p => {
+          const attendance = db.attendance.filter(x => x.pid === p.id);
+          const evaluations = db.evaluations.filter(x => x.pid === p.id);
+          const exam = db.exams.find(x => x.pid === p.id);
+
+          return [
+            p.name,
+            ...['Hadir', 'Izin', 'Sakit', 'Alpa'].map(status =>
+              attendance.filter(x => x.status === status).length
+            ),
+            evaluations.length
+              ? avg(evaluations.map(x => x.score)).toFixed(1)
+              : '',
+            exam?.score ?? '',
+            exam?.result ?? 'Belum ujian'
+          ];
+        })
+      ];
+
+      const csv = data.map(row =>
+        row.map(value =>
+          '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(',')
+      ).join('\n');
+
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(
+        new Blob(['\ufeff' + csv], {
+          type: 'text/csv;charset=utf-8'
+        })
+      );
+      link.download = 'laporan-training-barista.csv';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    render();
+  </script>
+</body>
+</html>
